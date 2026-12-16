@@ -11,6 +11,19 @@
 }
 /* The name and monogram still link home on the narrowest screens. */
 @media(max-width:22rem){.top nav a[href="#home"]{display:none}.top nav a[href="#home"] + a::before{display:none}}
+.action-label-short{display:none}
+@media(max-width:34rem){
+  .research-list .year{grid-template-columns:minmax(0,1fr)}
+  .research-list .year>div{min-width:0}
+  .entry .paper-actions{flex-wrap:nowrap;align-items:center;gap:clamp(.34rem,1.7vw,.65rem);font-size:clamp(.78rem,3.45vw,.86rem);white-space:nowrap;overflow-x:auto}
+  .entry .paper-actions>a,.entry .paper-actions>button,.entry .paper-actions>.paper-corrigendum{flex:none;display:inline-flex;align-items:center;min-height:36px}
+  .entry .paper-actions :focus-visible{outline-offset:-1px;outline-width:2px}
+  .entry .action-label-full{display:none}.entry .action-label-short{display:inline}
+  .paper-topics-wrap{position:relative;min-width:0}
+  .entry p.paper-topics{font-size:clamp(.75rem,3.25vw,.82rem);white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+  .entry p.paper-topics:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .paper-topics-wrap[data-more]::after{content:"›" / "";position:absolute;right:0;top:0;height:100%;padding:0 0 0 1.2em;line-height:1.3;color:var(--accent);background:linear-gradient(to right,transparent,var(--bg) 65%);pointer-events:none}
+}
 </style></head>
 <body><a class="skip" href="#content">Skip to content</a><header class="top"><div class="wrap bar"><a class="name" href="#home"><svg class="site-mark" aria-hidden="true" width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#105f5b"/><path d="M12 17h10c9 0 15 6 15 15s-6 15-15 15H12v-4h4V21h-4zm9 26h1c7 0 10-4 10-11s-3-11-10-11h-1zM39 17h10v4h-4v22h6l2-5h3v9H39v-4h1V21h-1z" fill="#fff"/></svg><span>David Lagziel</span></a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="./publications.html">Publications</a><a href="./working-papers.html">Working Papers</a><a href="#teaching">Teaching</a><a href="#contact">Contact</a></nav></div></header>
 <main id="content">
@@ -73,8 +86,12 @@
 </script>
 <script>
 const citations=JSON.parse(document.getElementById('citation-data').textContent);
+function setActionLabel(node,full,short){
+  node.replaceChildren(el('span',full,'action-label-full'),el('span',short,'action-label-short'));
+}
 function citationButton(citation,title){
-  const b=el('button','Copy BibTeX','paper-disclosure bibtex-button');b.type='button';
+  const b=el('button','','paper-disclosure bibtex-button');b.type='button';
+  setActionLabel(b,'Copy BibTeX','BibTeX');
   b.setAttribute('aria-label','Copy BibTeX for '+title);
   const status=el('span','','sr-only');status.setAttribute('role','status');
   const manual=el('textarea','','bibtex-manual');manual.readOnly=true;manual.hidden=true;
@@ -84,8 +101,8 @@ function citationButton(citation,title){
     clearTimeout(reset);
     try{
       await navigator.clipboard.writeText(citation);
-      manual.hidden=true;b.textContent='Copied!';status.textContent='BibTeX copied.';
-      reset=setTimeout(()=>{b.textContent='Copy BibTeX';status.textContent='';},1800);
+      manual.hidden=true;setActionLabel(b,'Copied!','Copied!');status.textContent='BibTeX copied.';
+      reset=setTimeout(()=>{setActionLabel(b,'Copy BibTeX','BibTeX');status.textContent='';},1800);
     }catch{
       manual.hidden=false;manual.focus();manual.select();
       status.textContent='BibTeX selected. Press Control or Command C to copy.';
@@ -131,6 +148,13 @@ const archiveLinks = {
 };
 const normalizeResearch = value => String(value).normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('en');
 const researchIndex = new Map();
+function updateTopicOverflow(tags){
+  const overflow=tags.clientWidth>0&&tags.scrollWidth>tags.clientWidth+1;
+  tags.parentElement.toggleAttribute('data-more',overflow&&tags.scrollLeft+tags.clientWidth<tags.scrollWidth-1);
+  if(overflow){tags.tabIndex=0;tags.setAttribute('aria-label','Keywords. Scroll for more.');}
+  else{tags.removeAttribute('tabindex');tags.removeAttribute('aria-label');}
+}
+const topicObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>entries.forEach(({target})=>updateTopicOverflow(target)));
 function item(p,card=false){
   const x=el('article','',card?'card':'entry');
   if(card)x.append(el('p',p[3]+' · '+p[1],'eyebrow'));
@@ -140,23 +164,34 @@ function item(p,card=false){
   meta.append(p[0]==='p'?el('em',p[3]):document.createTextNode(p[3]));
   if(p[4]){meta.append(' · with ');appendCoauthors(meta,p[4]);}
   x.append(meta);
-  if(p[6])x.append(el('p',[p[6],...(p[7]||[])].join(' · '),'paper-topics'));
+  if(p[6]){
+    const wrap=el('div','','paper-topics-wrap');
+    const tags=el('p',[p[6],...(p[7]||[])].join(' · '),'paper-topics');
+    wrap.append(tags);x.append(wrap);
+    tags.addEventListener('scroll',()=>updateTopicOverflow(tags),{passive:true});
+    topicObserver?.observe(tags);
+  }
   const actions=el('div','','paper-actions');
   let panel;
   if(p[8]){
-    const b=el('button','Show abstract','paper-disclosure');b.type='button';
+    const b=el('button','','paper-disclosure');b.type='button';
+    setActionLabel(b,'Show abstract','Abstract');b.setAttribute('aria-label','Show abstract');
     b.setAttribute('aria-expanded','false');
     const key='paper-abstract-'+rows.indexOf(p);
     b.setAttribute('aria-controls',key);
     panel=el('div','','paper-abstract');panel.id=key;panel.hidden=true;
     panel.append(el('div','Abstract summary','paper-abstract-label'),el('p',p[8],'paper-abstract-text'));
-    b.addEventListener('click',()=>{panel.hidden=!panel.hidden;b.textContent=panel.hidden?'Show abstract':'Hide abstract';b.setAttribute('aria-expanded',String(!panel.hidden));});
+    b.addEventListener('click',()=>{panel.hidden=!panel.hidden;const label=panel.hidden?'Show abstract':'Hide abstract';setActionLabel(b,label,panel.hidden?'Abstract':'Close');b.setAttribute('aria-label',label);b.setAttribute('aria-expanded',String(!panel.hidden));});
     actions.append(b);
   }
   const destination=dl(p[5]);
   const hasPdf=destination.split('?')[0].endsWith('.pdf');
   if(hasPdf)actions.append(link('PDF',destination));
-  if(p[0]==='w'&&hasPdf)actions.append(link('Paper details',destination.replace(/\.pdf$/,'.html')));
+  if(p[0]==='w'&&hasPdf){
+    const details=link('Paper details',destination.replace(/\.pdf$/,'.html'));
+    setActionLabel(details,'Paper details','Details');details.setAttribute('aria-label','Paper details');
+    actions.append(details);
+  }
   if(p[0]==='p'&&(p[9]||!hasPdf))actions.append(link('Journal',p[9]||destination));
   if(p[0]!=='p'&&!hasPdf)actions.append(link('Paper',destination));
   for(const [archive,url] of Object.entries(archiveLinks[p[2]]||{})){
