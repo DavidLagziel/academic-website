@@ -1,0 +1,50 @@
+name: Prepare legacy academic routes
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/prepare-academic-redirects.yml']
+permissions:
+  contents: write
+jobs:
+  add-routes:
+    if: github.repository == 'DavidLagziel/academic-website' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Preserve the old academic links
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from html import escape
+          routes = {
+              'research-1': ('Publications', 'publications'),
+              'workingpapers': ('Working Papers', 'working-papers'),
+              'teaching': ('Teaching', 'teaching'),
+              'contactme': ('Contact', 'contact'),
+          }
+          root = Path('index.html').read_text(encoding='utf-8')
+          for old, (label, section) in routes.items():
+              assert f'id="{section}"' in root
+              path = Path(old) / 'index.html'
+              assert not path.exists()
+              path.parent.mkdir(exist_ok=True)
+              target = '../#' + section
+              path.write_text(f'''<!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta name="robots" content="noindex">
+          <meta http-equiv="refresh" content="0; url={escape(target, quote=True)}">
+          <title>{escape(label)} | David Lagziel</title>
+          </head>
+          <body><p>Continue to <a href="{escape(target, quote=True)}">{escape(label)}</a>.</p></body>
+          </html>
+          ''', encoding='utf-8')
+          PY
+          git add -- research-1/index.html workingpapers/index.html teaching/index.html contactme/index.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Preserve four legacy academic page links'
+          git push origin HEAD:main
