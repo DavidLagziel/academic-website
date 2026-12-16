@@ -1,0 +1,55 @@
+{
+  "comparison-of-deterministic-information-providers": {
+    "date": "2026-09-16",
+    "authors": [
+      "David Lagziel",
+      "Ehud Lehrer",
+      "Tao Wang"
+    ],
+    "abstract": "We analyze incomplete-information games where an oracle publicly shares information with players. One oracle dominates another if, in every game, it can match the set of equilibrium outcomes induced by the latter. Characterizations are provided for deterministic signaling functions, based on simultaneous posterior matching, a constructive partition criterion, and common knowledge components. This study elaborates on the work of Blackwell (1951) in games with incomplete information, using the common knowledge components of Aumann (1976)."
+  },
+  "structure-of-joint-posterior-beliefs": {
+    "date": "2026-10-03",
+    "authors": [
+      "David Lagziel",
+      "Ehud Lehrer"
+    ],
+    "abstract": "We analyze information structures in environments with privately informed agents and a partially informed mediator who provides public signals. Necessary and sufficient conditions, termed internal and external consistency, are derived for the rationalizability of joint posteriors. Analyzing the geometry of the feasible set of posteriors shows that informational constraints alone can generate non-convexity. We also characterize the convexity of the feasible set in the single-agent setting. Applications to belief depolarization, information design, Bayesian persuasion, and potential games are discussed."
+  },
+  "public-information-generators": {
+    "date": "2026-09-17",
+    "authors": [
+      "David Lagziel",
+      "Ehud Lehrer",
+      "Tao Wang"
+    ],
+    "abstract": "We analyze incomplete-information games where an oracle publicly shares information with privately informed players. One oracle dominates another if, for every experiment of the latter, it can choose an experiment that supports, in every game, every equilibrium outcome distribution induced by the other. We fully characterize equivalence (mutual dominance) and identify the information-loop obstruction governing one-sided dominance, obtaining necessity in general and sufficiency under separated-loop structures. The analysis highlights the role of common-knowledge components and develops a theory of information loops, thereby extending the seminal work of Blackwell (1951) to strategic environments and Aumann (1976)’s theory of common knowledge."
+  },
+  "political-rational-inattention": {
+    "date": "2025-07-08",
+    "authors": [
+      "Nathan Goldstein",
+      "David Lagziel",
+      "Ohad Raveh"
+    ],
+    "abstract": "Attention to political information stands at the core of political theory, yet measuring it is a challenging endeavor. We propose a novel measure of political rational inattention, based on political forecast data. Capitalizing on the unique features of the American National Election Studies, which recurrently collect political forecast data in daily frequency prior to elections, we construct a state-by-year data series of political rational inattention, covering the period 1952-2020 in U.S. presidential election years. Examining key patterns, we show that political and economic attention are complementary, in contrast to limited attention hypotheses. Thereafter, we consider an application of this measure within the context of political polarization. First, we present a rational inattention, persuasion model that illustrates how heightened societal attention may exacerbate political polarization. Second, we empirically test the model’s predictions via detailed individual-data on political opinions, finding that state (societal) political attention fuels political polarization: a standard deviation increase in attention raises the extent of average polarization by 6%."
+  },
+  "campaign-contributions-and-political-sabotage": {
+    "date": "2025-06-22",
+    "authors": [
+      "David Lagziel",
+      "Ohad Raveh",
+      "Yan Zhang"
+    ],
+    "abstract": "Political donations are a cornerstone of political campaigns, yet their impact on the dynamics of electoral contests remains largely unexplored. This study examines the role of campaign contributions in fostering sabotage, particularly through negative campaigning in gubernatorial elections. Using a model of political contests, with endogenous sabotage and asymmetries in candidates’ popularity, we demonstrate that an increase in funding can incentivize candidates to escalate sabotage efforts. We validate this by performing a highly granular merge, at the candidate-date level, of two extensive datasets—political donations and political TV ads—in U.S. gubernatorial elections, encompassing approximately 3.5 million ads from 564 candidates between 2002 and 2020. Exploiting plausibly exogenous variations in state contribution limits and daily precipitation levels, instrumenting donations, we find that political donations translate to negative campaigning within a relatively short timeframe: a one standard deviation increase in the extent of political donations made in the preceding week raises the average campaign negativity by approximately 9%. We show that this effect is driven primarily by donations made by individuals, and is strengthened in corrupt, symmetric, and economically weak environments. Our results shed light on hitherto overlooked political externalities of campaign contributions."
+  },
+  "mechanism-design-with-spiteful-agents": {
+    "date": "2026-03-25",
+    "authors": [
+      "Aditya Aradhye",
+      "David Lagziel",
+      "Eilon Solan"
+    ],
+    "abstract": "We study a mechanism-design problem in which spiteful agents strive to not only maximize their rewards but also, contingent upon their own payoff levels, seek to lower the opponents’ rewards. We characterize all individually rational (IR) and incentive-compatible (IC) mechanisms that are immune to spiteful behavior, showing they take the form of threshold mechanisms. Building on this characterization, we prove two impossibility results: under either anonymity or efficiency, any such IR and IC mechanism collapses to the null mechanism, which never allocates the item to any agent. Leveraging these findings, we partially extend our analysis to a multi-item setup."
+  }
+}
