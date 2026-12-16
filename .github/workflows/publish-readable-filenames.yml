@@ -1,0 +1,72 @@
+name: Publish readable PDF filenames
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-readable-filenames.yml']
+permissions:
+  contents: write
+jobs:
+  publish-files:
+    if: github.repository == 'DavidLagziel/academic-website' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Copy PDFs, keep old URLs, and update links
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'dde3e5fe895d3e276c18acdd6551e9b99342a08cb1f813185db149836e919acb  index.html' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, shutil
+          names = """
+          86432245677045779c36ec1d7e2e10c4 resource-windfalls-and-political-sabotage
+          a497d4aeae034ab2a6a5ca0cff4927a0 dynamics-of-multi-stage-screening
+          6793ea294ee14432aad61956f72e9c84 resource-windfalls-and-political-polarization
+          eb61bf4608ea44139207f4acd48cae84 asymmetric-market-power-and-wage-suppression
+          99437eca2d034c25af5c426d149c025b a-case-for-pay-secrecy
+          1101b368244943f38a353bc60343954f performance-cycles
+          eb0b7827555a4aeeaadcd9ffc4dbcf15 second-prize-in-all-pay-auctions
+          26cc9c4a680b449799aea07470a5373e screening-dominance
+          3b97f89984074f6580b087978e6685e0 comparison-of-deterministic-information-providers
+          7181099746da434d868ee7554d82542c structure-of-joint-posterior-beliefs
+          b987cd719d594fe38e9c07c4d7b24176 public-information-generators
+          c97fb41b38ce4081a79ce2161ed3e2af political-rational-inattention
+          484f7546dbd4492a8e4682af22306bbc campaign-contributions-and-political-sabotage
+          b07d750c9c3845ac83777b0ae059c3ce mechanism-design-with-spiteful-agents
+          a3462a33dd4a4fdf90d09139ee52e971 minimal-effort-in-tullock-contests
+          c4bd6d234ecb4594b02e2d8571c5fde6 statistics-1-and-2
+          f7fec625e0024568b073be50807b3ffb mathematical-methods-for-economics
+          bfb3d0204d4c47999d9373750472cb81 mathematics-for-financial-economics
+          ea418d62e6bd4b5aa82aa7bef616e413 introduction-to-probability-for-mathematicians
+          163f25c96aa24792bd0a564573dff904 probability-and-statistics-for-engineering
+          5d7b244dd2194c9caf40f80cf021433d basic-and-advanced-calculus
+          0afafefa9d9e4776ac647c570bc31c39 david-lagziel-cv
+          16bd07e693034d0da78876ec51780d4c research-synopsis
+          3fa6b541359a495ea649af92f3067db7 performance-cycles-corrigendum
+          """.strip().splitlines()
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          assert len(names) == 24
+          assert not Path('files').exists()
+          Path('files').mkdir()
+          for row in names:
+              old, name = row.split()
+              original = f'_files/ugd/3909ee_{old}.pdf'
+              clean = f'files/{name}.pdf'
+              shutil.copyfile(original, clean)
+              assert Path(original).read_bytes() == Path(clean).read_bytes()
+              s = s.replace('./'+original, './'+clean).replace('"'+old+'"', '"./'+clean+'"').replace("'"+old+"'", "'./"+clean+"'")
+              assert old not in s
+          s = s.replace("const dl=id=>id.startsWith('https://')?id:'./_files/ugd/3909ee_'+id+'.pdf';", "const dl=id=>/^[0-9a-f]{32}$/.test(id)?'./_files/ugd/3909ee_'+id+'.pdf':id;")
+          s = s.replace("'./_files/ugd/',new URL('./_files/ugd/'", "'./files/',new URL('./files/'")
+          assert len(list(Path('files').glob('*.pdf'))) == 24
+          assert len(list(Path('_files/ugd').glob('*.pdf'))) == 27
+          assert len(set(re.findall(r'\./files/[a-z0-9-]+\.pdf',s))) == 24
+          p.write_text(s,encoding='utf-8')
+          PY
+          printf '%s\n' '49e9de6ec56b880126df1d54aec7ab7e9e6a0272beb6a7ad7e8ec6a7a1f7ccd2  index.html' | sha256sum -c -
+          git add -- files index.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Use readable filenames for current site PDFs'
+          git push origin HEAD:main
